@@ -1,0 +1,1897 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Чыгармачылыктын санариптик трансформация — Педагогикалык багыттагы усулдук кейс</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy-950: #050c18;
+      --navy-900: #0b2240;
+      --navy-800: #10355e;
+      --navy-700: #154676;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-dark: #0369a1;
+      --border: #e2e8f0;
+      --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+      background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 45%, #eef2ff 100%);
+      color: var(--ink);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* Жогорку окуу прогрессинин тилкеси */
+    #progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 4px;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #818cf8, #f59e0b);
+      z-index: 1200;
+      transition: width 0.1s linear;
+    }
+
+    /* Бир катардагы навигация панели */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: #050c18;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .nav-wrap {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-wrap::-webkit-scrollbar {
+      display: none;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: #ffffff;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .brand-logo-ring {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      padding: 3px;
+      background: radial-gradient(circle at 30% 30%, #38bdf8, #0369a1 70%, #0c4a6e);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-logo {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #0f172a;
+      display: block;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      white-space: nowrap;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: clamp(0.9rem, 1.25vw, 1.15rem);
+      line-height: 1.15;
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .brand-sub {
+      font-size: clamp(0.74rem, 0.9vw, 0.85rem);
+      color: #38bdf8;
+      font-weight: 500;
+      margin-top: 3px;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+    }
+
+    nav a {
+      color: #f1f5f9;
+      text-decoration: none;
+      font-size: clamp(0.8rem, 0.94vw, 0.92rem);
+      font-weight: 700;
+      padding: 8px 11px;
+      border-radius: 10px;
+      transition: background 0.2s, color 0.2s, transform 0.15s;
+    }
+
+    nav a:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+
+    nav a.nav-cta {
+      background: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%);
+      color: #ffffff;
+      padding: 9px 15px;
+      border-radius: 12px;
+      margin-left: 4px;
+      box-shadow: 0 4px 16px rgba(2, 132, 199, 0.45);
+    }
+
+    nav a.nav-cta:hover {
+      background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+      transform: translateY(-1px);
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    /* Башкы Hero бөлүмү */
+    .hero {
+      background: linear-gradient(115deg, var(--navy-900) 0%, var(--navy-800) 48%, var(--navy-700) 100%);
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 28px 30px;
+      box-shadow: 0 22px 48px rgba(11, 34, 64, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      margin-bottom: 30px;
+      display: grid;
+      grid-template-columns: minmax(260px, 315px) 1fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .author-card {
+      background: linear-gradient(180deg, #1b3664 0%, #14274a 100%);
+      border: 2px solid rgba(125, 211, 252, 0.5);
+      border-radius: 18px;
+      overflow: hidden;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 14px 28px rgba(7, 17, 34, 0.38);
+    }
+
+    .author-photo-frame {
+      background: linear-gradient(180deg, #67b6ec 0%, #8ac8f5 55%, #a5d8fb 100%);
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 360px;
+      display: flex;
+      align-items: stretch;
+      justify-content: stretch;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .author-photo {
+      width: 100%;
+      height: 100%;
+      min-height: 360px;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+
+    .author-photo:hover {
+      transform: scale(1.02);
+    }
+
+    .author-caption-bar {
+      padding: 13px 14px 15px;
+      background: linear-gradient(180deg, #162b52 0%, #0f1e3a 100%);
+      border-top: 1px solid rgba(125, 211, 252, 0.25);
+    }
+
+    .author-nameplate {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+
+    .author-subnote {
+      margin-top: 4px;
+      font-size: 0.76rem;
+      color: #bae6fd;
+    }
+
+    .hero-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #38bdf8;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.65rem, 3vw, 2.4rem);
+      font-weight: 800;
+      line-height: 1.18;
+      margin-bottom: 14px;
+      color: #ffffff;
+    }
+
+    .hero p {
+      color: #e2e8f0;
+      font-size: 0.98rem;
+      margin-bottom: 20px;
+      max-width: 860px;
+    }
+
+    .info-boxes {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .info-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 13px 15px;
+      backdrop-filter: blur(8px);
+    }
+
+    .info-box-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: #93c5fd;
+      margin-bottom: 4px;
+    }
+
+    .info-box-value {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #ffffff;
+      line-height: 1.38;
+    }
+
+    .author-achievements-box {
+      background: rgba(15, 23, 42, 0.38);
+      border: 1.5px solid rgba(251, 191, 36, 0.45);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      box-shadow: inset 0 0 20px rgba(251, 191, 36, 0.06);
+    }
+
+    .author-achievements-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #fde68a;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .author-achievements-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+      font-size: 0.82rem;
+      color: #f8fafc;
+    }
+
+    .author-achievements-list li {
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 9px;
+      padding: 8px 11px;
+      border-left: 3px solid #fbbf24;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .hero-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      padding: 11px 20px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.4);
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+
+    .hero-btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(14, 165, 233, 0.5);
+    }
+
+    .hero-btn-tab {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 16px;
+      border-radius: 11px;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #f8fafc;
+      font-weight: 600;
+      font-size: 0.86rem;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .hero-btn-tab:hover {
+      background: rgba(255, 255, 255, 0.16);
+      transform: translateY(-1px);
+    }
+
+    /* Бөлүмдөр */
+    section.block-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    section.tint-blue { background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%); }
+    section.tint-indigo { background: linear-gradient(135deg, #eef2ff 0%, #ffffff 100%); }
+    section.tint-amber { background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%); }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .section-head h2 { font-size: 1.45rem; color: var(--ink); font-weight: 800; }
+    .section-head p { color: var(--muted); font-size: 0.92rem; margin-top: 3px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 0.15s, background 0.2s, box-shadow 0.2s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); color: #ffffff; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25); }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-light { background: #ffffff; color: var(--ink); border: 1px solid #cbd5e1; }
+    .btn-light:hover { background: #f1f5f9; border-color: #94a3b8; }
+    .btn-sm { padding: 8px 13px; font-size: 0.82rem; border-radius: 9px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* Хронология */
+    .year-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .year-btn {
+      padding: 9px 15px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .year-btn.active, .year-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+    }
+
+    .year-summary-banner {
+      background: #ffffff;
+      border: 1px solid #bae6fd;
+      border-left: 5px solid var(--accent);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      font-size: 0.94rem;
+      color: var(--ink);
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.06);
+    }
+
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .info-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+
+    .info-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.09);
+      border-color: #93c5fd;
+    }
+
+    .info-card.highlighted-card {
+      border: 2px solid var(--accent);
+      background: #f0f9ff;
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      background: #e0f2fe;
+      padding: 4px 10px;
+      border-radius: 7px;
+      margin-bottom: 8px;
+    }
+
+    .card-tag.gold { color: #92400e; background: #fef3c7; }
+
+    .info-card h3 { font-size: 1.05rem; margin-bottom: 6px; color: var(--ink); line-height: 1.35; }
+    .info-card p { font-size: 0.89rem; color: var(--muted); }
+
+    /* 4 Этап аккордеону */
+    .stage-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 12px;
+      background: #ffffff;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .stage-item.open {
+      border-color: #7dd3fc;
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.07);
+    }
+
+    .stage-header {
+      width: 100%;
+      background: #f8fafc;
+      border: none;
+      padding: 16px 20px;
+      text-align: left;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .stage-header:hover { background: #f1f5f9; }
+    .stage-item.open .stage-header { background: #f0f9ff; color: var(--accent-dark); }
+
+    .stage-arrow {
+      transition: transform 0.25s ease;
+      font-size: 0.85rem;
+    }
+    .stage-item.open .stage-arrow {
+      transform: rotate(180deg);
+    }
+
+    .stage-body {
+      padding: 16px 20px 20px;
+      color: var(--muted);
+      font-size: 0.93rem;
+      display: none;
+      border-top: 1px solid #e2e8f0;
+    }
+    .stage-item.open .stage-body { display: block; }
+
+    /* Издөө жана чыпкалоо */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1 1 260px;
+      padding: 11px 15px;
+      border-radius: 11px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.92rem;
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+
+    .filter-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: #1e3a8a;
+      color: #ffffff;
+      border-color: #1e3a8a;
+    }
+
+    /* 28 Адабият */
+    .lit-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 12px;
+    }
+
+    .lit-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+    .lit-item:hover {
+      border-color: #93c5fd;
+      transform: translateY(-1px);
+    }
+
+    .lit-num { font-weight: 800; color: var(--accent-dark); margin-right: 6px; }
+    .lit-title { font-size: 0.9rem; color: var(--ink); font-weight: 500; }
+    .lit-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; border-top: 1px dashed #e2e8f0; padding-top: 8px; }
+    .lit-link { font-size: 0.78rem; font-weight: 600; color: var(--muted); background: #f1f5f9; padding: 3px 8px; border-radius: 6px; }
+
+    /* Тест жана Конструктор */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 28px;
+    }
+
+    .quiz-q {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+    .quiz-q p { font-weight: 700; font-size: 0.92rem; margin-bottom: 9px; color: var(--ink); }
+    .quiz-q label { display: flex; align-items: flex-start; gap: 8px; font-size: 0.87rem; margin-bottom: 6px; cursor: pointer; color: #334155; }
+    .quiz-q input[type="radio"] { margin-top: 4px; accent-color: var(--accent); }
+
+    .form-group { margin-bottom: 13px; }
+    .form-group label { display: block; font-size: 0.86rem; font-weight: 700; margin-bottom: 5px; color: var(--ink); }
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #ffffff;
+      outline: none;
+    }
+    .form-group input:focus, .form-group textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+    }
+
+    .plan-preview {
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      max-height: 360px;
+      overflow-y: auto;
+      margin-top: 14px;
+    }
+
+    footer {
+      background: #050c18;
+      color: #e2e8f0;
+      padding: 32px 20px;
+      margin-top: 40px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .footer-wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-logo-img {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #38bdf8;
+      background: #0f172a;
+      flex-shrink: 0;
+    }
+
+    /* Модалдык терезе */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 2000;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 18px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 26px;
+      position: relative;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: #f1f5f9;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .modal-close:hover { background: #e2e8f0; }
+
+    .modal-img {
+      max-width: 100%;
+      max-height: 75vh;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+      border-radius: 12px;
+    }
+
+    /* Кабарлама (Toast) */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      border: 1px solid #38bdf8;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+      transition: all 0.25s ease;
+      z-index: 3000;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      .info-boxes { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 780px) {
+      .hero { grid-template-columns: 1fr; padding: 20px; }
+      .author-card { max-width: 320px; width: 100%; margin: 0 auto; }
+      .author-photo-frame, .author-photo { min-height: 380px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <!-- Бир катардагы үстүнкү тилке -->
+  <header>
+    <div class="nav-wrap">
+      <a href="ozu.pdf" class="brand">
+        <div class="brand-logo-ring">
+          <img id="header-logo" src="logo.png" alt="Мехатроника Ноокат району логотиби" class="brand-logo" />
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">ЧЫГАРМАЧЫЛЫКТЫН САНАРИПТИК ТРАНСФОРМАЦИЯ</div>
+          <div class="brand-sub">Педагогикалык багыттагы усулдук кейс · Ноокат району</div>
+        </div>
+      </a>
+      <nav aria-label="Негизги навигация">
+        <a href="#stages">4 этап</a>
+        <a href="#cases">Кейстер</a>
+        <a href="#tools">Куралдар</a>
+        <a href="#portals">Порталдар</a>
+        <a href="#literature">Адабияттар (28)</a>
+        <a href="#builder" class="nav-cta">Конструктор</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" id="top">
+    <!-- Hero бөлүмү -->
+    <section class="hero">
+      <div class="author-card">
+        <div class="author-photo-frame">
+          <img id="author-photo" src="Foto.jpg" alt="Саматов Өмүрбек Маматашымович" class="author-photo" title="Чоңойтуп көрүү үчүн басыңыз" />
+        </div>
+        <div class="author-caption-bar">
+          <div class="author-nameplate">САМАТОВ ӨМҮРБЕК</div>
+        </div>
+      </div>
+
+      <div class="hero-content">
+        <span class="hero-badge">ИНФОРМАТИКА · МЕХАТРОНИКА</span>
+        <p>
+          Мектеп окуучуларынын инженердик-техникалык ой жүгүртүүсүн, программалоо, робототехника,
+          электроника, 3D моделдөө жана санариптик долбоорлоо компетенцияларын өнүктүрүүгө багытталган
+          практикалык усулдук колдонмо жана интерактивдүү платформа.
+        </p>
+
+        <div class="info-boxes">
+          <div class="info-box">
+            <div class="info-box-label">АВТОР</div>
+            <div class="info-box-value">Саматов Өмүрбек Маматашымович</div>
+          </div>
+          <div class="info-box">
+            <div class="info-box-label">АЙМАК</div>
+            <div class="info-box-value">Ош облусу, Ноокат району</div>
+          </div>
+          <div class="info-box">
+            <div class="info-box-label">ПРЕДМЕТТЕР &amp; БАГЫТТАР</div>
+            <div class="info-box-value">Информатика жана Мехатроника мугалими</div>
+          </div>
+        </div>
+
+        <div class="author-achievements-box">
+          <div class="author-achievements-title">Автордун педагогикалык жана усулдук ийгиликтери (2020–2027)</div>
+          <ul class="author-achievements-list">
+            <li><strong>Санариптик усулдук система:</strong> 
+              «Чыгармачылыктын санариптик трансформация» 4 этаптуу усулдук кейсин иштеп чыгуу жана практикага киргизүү.</li>
+            <li><strong>Олимпиада жана сынактарга даярдоо:</strong> 
+              Окуучуларды райондук, облустук, республикалык жана эл аралык сынак/олимпиадаларга жетектөө.</li>
+            <li><strong>Санариптик портфолио &amp; ачык ресурстар:</strong> 
+              Санариптик портфолиолорду жана усулдук материалдарды онлайн форматта жайылтуу.</li>
+            <li><strong>STEM жана мехатроника:</strong> 
+              Сенсордук автоматташтыруу, виртуалдык симуляция жана прототиптөө боюнча окуу-усулдук база түзүү.</li>
+              <li><strong>«Инженердик технологиялар» профилге чейинки даярдоо:</strong> 
+              Информатикада программалык пакеттерди үйрөтүүдөн 
+              инженердик долбоорлоо жана маселе чечүү системасына өткөрүү.</li>
+              <li><strong>Профилге чейинки даярдоодогу сунуштар:</strong> 
+             - Көйгөйдү коюу<br> - Кыска түшүндүрүү<br> - Практикалык изилдөө<br> - Продуктулук чечимдер<br> - Баалоо рефлекция<br> - Кесип менен байланыш.</li>
+          </ul>
+        </div>
+
+        <div class="hero-actions">
+          <a href="#builder" class="hero-btn-primary">Сабак планын түзүү</a>
+          <a href="#literature" class="hero-btn-tab">28 адабият тизмеси</a>
+          <a href="#tools" class="hero-btn-tab">Санариптик куралдар</a>
+          <a href="#portals" class="hero-btn-tab">Улуттук порталдар</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2020–2027 Хронология -->
+    <section id="timeline" class="block-section tint-blue">
+      <div class="section-head">
+        <div>
+          <h2>2020–2027-жылдардагы эмгек жолу жана жетишкендиктер</h2>
+          <p>Жылды же окуу мезгилин тандап, автордун эмгек жолун жана окуучулардын сынак/олимпиада жетишкендиктерин көрүңүз</p>
+        </div>
+      </div>
+      <div class="year-tabs" id="year-tabs"></div>
+      <div class="year-summary-banner" id="year-summary"></div>
+      <div class="timeline-grid" id="timeline-grid"></div>
+    </section>
+
+    <!-- Усулдук кейстин 4 этабы -->
+    <section id="stages" class="block-section">
+      <div class="section-head">
+        <div>
+          <h2>Усулдук кейстин 4 этабы</h2>
+          <p>Санариптик трансформацияны сабакта жана ийримде этап-этабы менен ишке ашыруу модели</p>
+        </div>
+      </div>
+      <div id="stages-list"></div>
+    </section>
+
+    <!-- Практикалык кейстер -->
+    <section id="cases" class="block-section tint-indigo">
+      <div class="section-head">
+        <div>
+          <h2>Практикалык усулдук кейстер</h2>
+          <p>Предметтик багыт боюнча чыпкалап, толук сценарийин ачып көрүңүз же сабак планына кошуңуз</p>
+        </div>
+      </div>
+      <div class="controls-bar" id="case-filters"></div>
+      <div class="timeline-grid" id="cases-grid"></div>
+    </section>
+
+    <!-- Санариптик куралдар -->
+    <section id="tools" class="block-section">
+      <div class="section-head">
+        <div>
+          <h2>Санариптик куралдар жана онлайн платформалар</h2>
+          <p>Веб-программалоо, 3D моделдөө, схема симуляциясы жана Arduino боюнча негизги ресурстар</p>
+        </div>
+        <button id="add-all-tools-btn" type="button" class="btn btn-light btn-sm">Баарын сабак планына кошуу</button>
+      </div>
+      <div class="controls-bar">
+        <input type="text" id="tool-search" class="search-input" placeholder="Курал же шилтеме боюнча издөө (W3Schools, Tinkercad, Cirkit, Arduino)..." />
+      </div>
+      <div class="timeline-grid" id="tools-grid"></div>
+    </section>
+
+    <!-- Улуттук порталдар -->
+    <section id="portals" class="block-section tint-amber">
+      <div class="section-head">
+        <div>
+          <h2>Улуттук билим берүү экосистемасы жана портфолио</h2>
+          <p>Мамлекеттик билим берүү порталдары жана мугалимдин санариптик портфолио ресурстары</p>
+        </div>
+      </div>
+      <div class="timeline-grid" id="portals-grid"></div>
+    </section>
+
+    <!-- 28 Адабият -->
+    <section id="literature" class="block-section">
+      <div class="section-head">
+        <div>
+          <h2>Мугалим жана окуучу үчүн колдонулуучу адабияттар (28)</h2>
+          <p>Китептер, окуу куралдары, онлайн ресурстар жана мобилдик тиркемелер</p>
+        </div>
+      </div>
+      <div class="controls-bar">
+        <input type="text" id="lit-search" class="search-input" placeholder="Адабияттын аталышы, автору же багыты боюнча издөө..." />
+        <div id="lit-filters" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+      </div>
+      <div class="lit-list" id="lit-list"></div>
+    </section>
+
+    <!-- Тест жана Сабак планынын конструктору -->
+    <section id="builder" class="block-section tint-blue">
+      <div class="section-head">
+        <div>
+          <h2>Диагностикалык тест жана сабак планынын конструктору</h2>
+          <p>Санариптик даярдыкты текшерип, тандалган ресурстардан сабак планын түзүп, көчүрүп же .txt катары жүктөп алыңыз</p>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <h3>1. Санариптик компетенттүүлүк тести (5 суроо)</h3>
+          <div id="quiz-container" style="margin-top:12px;"></div>
+          <button id="check-quiz-btn" type="button" class="btn btn-primary">Жыйынтыкты эсептөө</button>
+          <div id="quiz-result" style="margin-top:14px; font-weight:700; font-size:0.95rem;"></div>
+        </div>
+
+        <div>
+          <h3>2. Сабак планынын конструктору</h3>
+          <form id="lesson-form" style="margin-top:12px;">
+            <div class="form-group">
+              <label for="lesson-topic">Сабактын / ийримдин темасы</label>
+              <input type="text" id="lesson-topic" value="Сенсордук системалар жана Arduino контроллери менен автоматташтыруу" />
+            </div>
+            <div class="form-group">
+              <label for="lesson-class">Классы / тобу</label>
+              <input type="text" id="lesson-class" value="8–10-класстар (Мехатроника / Информатика)" />
+            </div>
+            <div class="form-group">
+              <label for="lesson-goal">Сабактын максаты</label>
+              <textarea id="lesson-goal" rows="2">Окуучуларга виртуалдык схема чогултууну, код жазууну жана реалдуу прототип түзүүнү үйрөтүү.</textarea>
+            </div>
+            <div class="form-group">
+              <label for="lesson-notes">Кошумча усулдук эскертүүлөр</label>
+              <textarea id="lesson-notes" rows="2">Коопсуздук эрежелерин сактоо, топтук иш жана долбоорду коргоо.</textarea>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="update-plan-btn" class="btn btn-primary btn-sm">Планды жаңыртуу</button>
+              <button type="button" id="copy-plan-btn" class="btn btn-light btn-sm">Көчүрүү</button>
+              <button type="button" id="download-plan-btn" class="btn btn-light btn-sm">.TXT жүктөө</button>
+              <button type="button" id="clear-plan-btn" class="btn btn-light btn-sm">Тандалгандарды тазалоо</button>
+            </div>
+          </form>
+          <div class="plan-preview" id="plan-preview"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-wrap">
+      <div style="display:flex; align-items:center; gap:14px;">
+        <img id="footer-logo" src="logo.png" alt="Мехатроника Ноокат району" class="footer-logo-img" />
+        <div>
+          <div style="font-weight:800; font-size:1rem;">Толук маалымат алуу үчүн...</div>
+          <div style="font-size:0.84rem; color:#04fc29;"> E-mail:  uluknuru@gmail.com дарегине кайрылсаңыздар болот</div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Модалдык терезе -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <button class="modal-close" id="modal-close" type="button" aria-label="Жабуу">✕</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <!-- Toast кабарлама -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Логотип сүрөтү жок болгондо колдонулуучу SVG резерви ("МЕХАТРОНИКА НООКАТ РАЙОНУ")
+      function createFallbackLogoDataUrl() {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+          <defs>
+            <radialGradient id="emblemBg" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#0f172a"/>
+              <stop offset="100%" stop-color="#050c18"/>
+            </radialGradient>
+          </defs>
+          <circle cx="120" cy="120" r="114" fill="#1e3a8a" stroke="#38bdf8" stroke-width="8"/>
+          <circle cx="120" cy="120" r="84" fill="url(#emblemBg)" stroke="#f8fafc" stroke-width="3"/>
+          <!-- Микросхема & шестерня символу -->
+          <circle cx="120" cy="120" r="34" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="10 6"/>
+          <rect x="102" y="102" width="36" height="36" rx="6" fill="#0284c7" stroke="#ffffff" stroke-width="2.5"/>
+          <path d="M58 120 H98 M142 106 H182 M142 134 H182 M120 58 V98 M120 142 V182" stroke="#facc15" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="58" cy="120" r="4" fill="#facc15"/>
+          <circle cx="182" cy="106" r="4" fill="#facc15"/>
+          <circle cx="182" cy="134" r="4" fill="#facc15"/>
+          <text x="120" y="31" text-anchor="middle" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="14" letter-spacing="0.8">МЕХАТРОНИКА</text>
+          <text x="120" y="217" text-anchor="middle" fill="#38bdf8" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="13" letter-spacing="0.6">НООКАТ РАЙОНУ</text>
+        </svg>`;
+        return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+      }
+
+      // Автордун вектордук портрети (Ак-калпак, костюм, галстук жана төш белгилер)
+      function createFallbackPortraitDataUrl() {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="560" viewBox="0 0 420 560">
+          <defs>
+            <linearGradient id="bgSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1e3a8a"/>
+              <stop offset="60%" stop-color="#0f294a"/>
+              <stop offset="100%" stop-color="#09192f"/>
+            </linearGradient>
+            <linearGradient id="suitGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#1e293b"/>
+              <stop offset="100%" stop-color="#0f172a"/>
+            </linearGradient>
+          </defs>
+          <!-- Фон -->
+          <rect width="420" height="560" fill="url(#bgSky)"/>
+          <!-- Декоративдик санариптик тор сызыктар -->
+          <circle cx="210" cy="210" r="145" fill="none" stroke="rgba(56,189,248,0.18)" stroke-width="2" stroke-dasharray="8 8"/>
+          <circle cx="210" cy="210" r="175" fill="none" stroke="rgba(251,191,36,0.12)" stroke-width="1.5"/>
+
+          <!-- Костюм жана ийиндер -->
+          <path d="M70 560 L92 385 Q110 340 165 328 L255 328 Q310 340 328 385 L350 560 Z" fill="url(#suitGrad)" stroke="#334155" stroke-width="2"/>
+          <!-- Ак көйнөк -->
+          <polygon points="172,328 248,328 228,455 192,455" fill="#f8fafc"/>
+          <!-- Костюмдун жакалары -->
+          <polygon points="165,328 192,455 148,415" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
+          <polygon points="255,328 228,455 272,415" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
+          <!-- Кызыл жол-жол галстук -->
+          <polygon points="200,334 220,334 216,352 204,352" fill="#b91c1c"/>
+          <polygon points="204,352 216,352 222,442 210,460 198,442" fill="#dc2626"/>
+          <line x1="202" y1="375" x2="218" y2="385" stroke="#fca5a5" stroke-width="2"/>
+          <line x1="201" y1="402" x2="219" y2="412" stroke="#fca5a5" stroke-width="2"/>
+          <line x1="200" y1="428" x2="220" y2="438" stroke="#fca5a5" stroke-width="2"/>
+
+          <!-- 3 Төш белги / Медаль (оң жак көкүрөктө) -->
+          <g transform="translate(254, 385)">
+            <rect x="0" y="0" width="14" height="10" rx="2" fill="#dc2626"/>
+            <circle cx="7" cy="17" r="7" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>
+          </g>
+          <g transform="translate(274, 385)">
+            <rect x="0" y="0" width="14" height="10" rx="2" fill="#0284c7"/>
+            <circle cx="7" cy="17" r="7" fill="#facc15" stroke="#b45309" stroke-width="1.5"/>
+          </g>
+          <g transform="translate(294, 385)">
+            <rect x="0" y="0" width="14" height="10" rx="2" fill="#16a34a"/>
+            <circle cx="7" cy="17" r="7" fill="#fde047" stroke="#b45309" stroke-width="1.5"/>
+          </g>
+
+          <!-- Моюн -->
+          <rect x="184" y="275" width="52" height="58" rx="16" fill="#eab696"/>
+
+          <!-- Жүз -->
+          <ellipse cx="210" cy="222" rx="64" ry="76" fill="#f1c2a3"/>
+          <!-- Кулактар -->
+          <ellipse cx="144" cy="225" rx="9" ry="18" fill="#e5af8e"/>
+          <ellipse cx="276" cy="225" rx="9" ry="18" fill="#e5af8e"/>
+
+          <!-- Каштар жана көздөр -->
+          <path d="M168 198 Q184 191 198 198" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+          <path d="M222 198 Q236 191 252 198" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="184" cy="212" r="5" fill="#0f172a"/>
+          <circle cx="236" cy="212" r="5" fill="#0f172a"/>
+          <circle cx="185.5" cy="210.5" r="1.5" fill="#ffffff"/>
+          <circle cx="237.5" cy="210.5" r="1.5" fill="#ffffff"/>
+
+          <!-- Мурун жана жылмаюу -->
+          <path d="M210 212 L205 238 L216 240" fill="none" stroke="#c98e6b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M188 260 Q210 274 232 260" fill="none" stroke="#9a4e3a" stroke-width="3.5" stroke-linecap="round"/>
+
+          <!-- Кыргыз Ак-Калпагы -->
+          <!-- Калпактын негизги ак бөлүгү -->
+          <path d="M134 176 L154 78 Q210 62 266 78 L286 176 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+          <!-- Калпактын ортоңку тигиши жана улуттук оюу -->
+          <line x1="210" y1="68" x2="210" y2="162" stroke="#94a3b8" stroke-width="2"/>
+          <path d="M182 122 Q196 105 210 122 Q224 105 238 122" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/>
+          <path d="M174 142 Q192 128 210 142 Q228 128 246 142" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Калпактын кара баркыт кыюусу (кайрымасы) -->
+          <path d="M126 176 Q210 162 294 176 L288 196 Q210 182 132 196 Z" fill="#0f172a"/>
+          <path d="M132 184 Q210 171 288 184" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+          <!-- Төмөнкү жазуу тилкеси -->
+          <rect x="30" y="485" width="360" height="54" rx="12" fill="rgba(15,23,42,0.85)" stroke="rgba(56,189,248,0.4)"/>
+          <text x="210" y="509" text-anchor="middle" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="16" letter-spacing="0.6">САМАТОВ ӨМҮРБЕК</text>
+          <text x="210" y="528" text-anchor="middle" fill="#38bdf8" font-family="Inter, Arial, sans-serif" font-weight="600" font-size="12">Мехатроника &amp; Информатика · Ноокат району</text>
+        </svg>`;
+        return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+      }
+
+      // Сүрөттөр жүктөлбөй калса SVG резервге автоматтык өтүү
+      const hLogo = document.getElementById("header-logo");
+      const fLogo = document.getElementById("footer-logo");
+      const aPhoto = document.getElementById("author-photo");
+
+      if (hLogo) {
+        hLogo.onerror = function () { this.onerror = null; this.src = createFallbackLogoDataUrl(); };
+      }
+      if (fLogo) {
+        fLogo.onerror = function () { this.onerror = null; this.src = createFallbackLogoDataUrl(); };
+      }
+      if (aPhoto) {
+        aPhoto.onerror = function () { this.onerror = null; this.src = createFallbackPortraitDataUrl(); };
+      }
+
+      // Жогорку окуу прогрессинин тилкеси
+      window.addEventListener("scroll", function () {
+        const winScroll = document.documentElement.scrollTop || document.body.scrollTop;
+        const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
+        const bar = document.getElementById("progress-bar");
+        if (bar) bar.style.width = scrolled + "%";
+      });
+
+      // 1. 2020–2027 Хронология маалыматтары
+      const timelineData = [
+        {
+          year: "2020",
+          tag: "Баштапкы этап",
+          title: "Дистанттык окутуу жана веб-технологиялардын негиздери",
+          desc: "Пандемия шартында окуучулар үчүн HTML, CSS жана онлайн санариптик ресурстар боюнча алгачкы интерактивдүү сабактар иштелип чыкты."
+        },
+        {
+          year: "2021",
+          tag: "Информатика",
+          title: "Информатика жана МТ сабактарын санариптештирүү",
+          desc: "Жогорку класстар үчүн алгоритмдер, маалымат базалары жана практикалык лабораториялык иштер системалаштырылды."
+        },
+        {
+          year: "2022",
+          tag: "Мехатроника",
+          title: "Мектепте мехатроника жана робототехника ийримин ачуу",
+          desc: "Окуучуларды инженердик чыгармачылыкка тартуу максатында Arduino жана сенсордук системалар боюнча алгачкы долбоорлор башталды."
+        },
+        {
+          year: "2023",
+          tag: "Олимпиадалар",
+          title: "Райондук жана облустук сынактардагы байгелүү орундар",
+          desc: "Окуучулар программалоо, робототехника жана STEM хакатондорунда ийгиликтүү катышып, дипломдорго ээ болушту."
+        },
+        {
+          year: "2024",
+          tag: "Усулдук кейс",
+          title: "«Чыгармачылыктын санариптик трансформация» 4 этаптуу кейси",
+          desc: "Педагогикалык тажрыйба жыйынтыкталып, 4 этаптуу сабак модели Ноокат районунун мугалимдерине сунушталды."
+        },
+        {
+          year: "2025",
+          tag: "Эко-инновация",
+          title: "Жашыл технологиялар жана акылдуу мектеп долбоорлору",
+          desc: "Экологиялык көйгөйлөрдү сенсорлор жана микроконтроллерлор аркылуу чечүүчү окуучулардын стартап-идеялары ишке ашты."
+        },
+        {
+          year: "2026",
+          tag: "Симуляция",
+          title: "Виртуалдык лабораторияларды толук интеграциялоо",
+          desc: "Tinkercad, Cirkit Designer жана W3Schools платформалары аркылуу коопсуз виртуалдык эксперименттер сабакка киргизилди."
+        },
+        {
+          year: "2027",
+          tag: "Санариптик экосистема",
+          title: "Ачык усулдук платформа жана санариптик портфолио",
+          desc: "Бардык усулдук материалдар, 28 адабият жана сабак пландарынын конструктору бирдиктүү веб-платформада жайылтылды."
+        }
+      ];
+
+      const yearTabsEl = document.getElementById("year-tabs");
+      const yearSummaryEl = document.getElementById("year-summary");
+      const timelineGridEl = document.getElementById("timeline-grid");
+
+      function renderTimeline(selectedIndex) {
+        if (!yearTabsEl) return;
+        yearTabsEl.innerHTML = "";
+        timelineGridEl.innerHTML = "";
+
+        timelineData.forEach((item, index) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "year-btn " + (index === selectedIndex ? "active" : "");
+          btn.textContent = item.year + " · " + item.tag;
+          btn.addEventListener("click", () => renderTimeline(index));
+          yearTabsEl.appendChild(btn);
+        });
+
+        const activeItem = timelineData[selectedIndex];
+        yearSummaryEl.innerHTML = `<strong>${activeItem.year}-жыл (${activeItem.tag}):</strong> ${activeItem.title} — ${activeItem.desc}`;
+
+        timelineData.forEach((item, index) => {
+          const card = document.createElement("div");
+          card.className = "info-card" + (index === selectedIndex ? " highlighted-card" : "");
+          card.innerHTML = `
+            <div>
+              <span class="card-tag ${index === selectedIndex ? "gold" : ""}">${item.year} · ${item.tag}</span>
+              <h3>${item.title}</h3>
+              <p>${item.desc}</p>
+            </div>
+            <button type="button" class="btn btn-light btn-sm" data-plan="${item.year}: ${item.title}">Сабак планына кошуу</button>
+          `;
+          card.querySelector("button").addEventListener("click", function () {
+            addPlanItem(this.getAttribute("data-plan"));
+          });
+          timelineGridEl.appendChild(card);
+        });
+      }
+      renderTimeline(4);
+
+      // 2. Усулдук кейстин 4 этабы
+      const stagesData = [
+        {
+          num: "01",
+          title: "1-этап: Классты уюштуруу жана мотивациялоо (Мотивация)",
+          desc: "Сабактын башында окуучулардын көңүлүн буруу, көйгөйлүү кырдаал түзүү, актуалдуу суроолор аркылуу кызыгууну ойготуу жана санариптик чечимдердин турмуштук маанисин ачып берүү."
+        },
+        {
+          num: "02",
+          title: "2-этап: Жаңы теманы түшүндүрүү жана концепция (Теория)",
+          desc: "Веб-технологиялар (HTML/CSS), алгоритмдер, массивдер же мехатроникалык схемалар боюнча теориялык негиздерди интерактивдүү презентациялар жана симуляторлор аркылуу түшүндүрүү."
+        },
+        {
+          num: "03",
+          title: "3-этап: Практикалык иш жана компьютердик лаборатория (Практика)",
+          desc: "VS Code, Tinkercad, Cirkit Designer же Arduino IDE аркылуу окуучулардын жеке жана топтук негизде реалдуу код жазып, виртуалдык же физикалык схема чогултуусу."
+        },
+        {
+          num: "04",
+          title: "4-этап: Жыйынтыктоо, баалоо жана үй тапшырмасы (Рефлексия)",
+          desc: "Түзүлгөн долбоорлорду коргоо, каталарды биргелешип талдоо, критериалдык баалоо жүргүзүү жана чыгармачыл деңгээлдеги үй тапшырмасын берүү."
+        }
+      ];
+
+      const stagesListEl = document.getElementById("stages-list");
+      if (stagesListEl) {
+        stagesData.forEach((st, idx) => {
+          const div = document.createElement("div");
+          div.className = "stage-item " + (idx === 0 ? "open" : "");
+          div.innerHTML = `
+            <button type="button" class="stage-header">
+              <span>${st.num}. ${st.title}</span>
+              <span class="stage-arrow">▼</span>
+            </button>
+            <div class="stage-body">
+              <p>${st.desc}</p>
+              <div style="margin-top:12px;">
+                <button type="button" class="btn btn-light btn-sm" data-plan="Этап: ${st.title}">Сабак планына кошуу</button>
+              </div>
+            </div>
+          `;
+          div.querySelector(".stage-header").addEventListener("click", () => {
+            div.classList.toggle("open");
+          });
+          div.querySelector(".btn").addEventListener("click", function () {
+            addPlanItem(this.getAttribute("data-plan"));
+          });
+          stagesListEl.appendChild(div);
+        });
+      }
+
+      // 3. Практикалык усулдук кейстер
+      const casesData = [
+        {
+          cat: "Веб-технологиялар",
+          title: "External, Internal жана Inline CSS стилдерин колдонуу",
+          desc: "Окуучулар веб-баракчалардын дизайнын башкаруу үчүн CSS стилдерин HTML документине туташтыруу ыкмаларын практикалашат.",
+          tool: "W3Schools / VS Code",
+          scenario: "Сабактын жүрүшү: 1) HTML баракчасынын каркасын түзүү; 2) Inline стилдер менен айрым тегдерди кооздоо; 3) Internal <style> блогу аркылуу жалпы класстарды жазуу; 4) Сырткы style.css файлын <link> теги менен туташтырып, адаптивдүү визитка сайтын жасоо."
+        },
+        {
+          cat: "Алгоритмдер",
+          title: "Массивдерди сорттоо жана эң чоң/кичине элементтерди табуу",
+          desc: "Информатика сабагында сандар тизмегин иреттөө, циклдер жана матрицалар менен иштөө алгоритмдерин программалоо.",
+          tool: "Python / C++",
+          scenario: "Сабактын жүрүшү: 1) Бир өлчөмдүү массивди клавиатурадан же кокустук сандар менен толтуруу; 2) Көбүкчө (Bubble Sort) ыкмасы менен иреттөө; 3) Максималдуу жана минималдуу маанилерди табуу алгоритмин блок-схема жана код түрүндө ишке ашыруу."
+        },
+        {
+          cat: "Мехатроника",
+          title: "Arduino жана сенсордук автоматташтыруу схемалары",
+          desc: "Светодиоддор, сервомоторлор жана ультраүн (HC-SR04) сенсорлорун колдонуп акылдуу түзмөк прототибин куруу.",
+          tool: "Tinkercad Circuits / Cirkit Designer",
+          scenario: "Сабактын жүрүшү: 1) Виртуалдык макет тактасында (Breadboard) Arduino UNO, ультраүн сенсор жана сервомоторду туташтыруу; 2) Аралыкты өлчөөчү C++ кодун жазуу; 3) Объект 20 см жакындаганда автоматтык шлагбаумду ачуу симуляциясын текшерүү."
+        },
+        {
+          cat: "Эко-инновация",
+          title: "«Жашыл технологиялар жана эко-идеялар» хакатон долбоору",
+          desc: "Окуучулар командалык негизде аймактагы экологиялык көйгөйлөрдү чечүүчү санариптик жана инженердик долбоорлорду иштеп чыгышат.",
+          tool: "Arduino / 3D Моделдөө",
+          scenario: "Сабактын жүрүшү: 1) Ноокат районунун суу жана энергия үнөмдөө маселелерин талдоо; 2) Топурактын нымдуулугун өлчөөчү автоматтык сугаруу системасынын моделин долбоорлоо; 3) Долбоордун экономикалык жана экологиялык натыйжалуулугун коргоо."
+        }
+      ];
+
+      const casesGridEl = document.getElementById("cases-grid");
+      const caseFiltersEl = document.getElementById("case-filters");
+
+      function renderCases(filterCat) {
+        if (!casesGridEl) return;
+        casesGridEl.innerHTML = "";
+        const filtered = filterCat === "Баары" ? casesData : casesData.filter(c => c.cat === filterCat);
+
+        filtered.forEach(item => {
+          const card = document.createElement("div");
+          card.className = "info-card";
+          card.innerHTML = `
+            <div>
+              <span class="card-tag">${item.cat}</span>
+              <h3>${item.title}</h3>
+              <p>${item.desc}</p>
+              <div style="margin-top:8px; font-size:0.82rem; color:var(--accent-dark); font-weight:700;">Курал: ${item.tool}</div>
+            </div>
+            <div class="btn-row" style="margin-top:10px;">
+              <button type="button" class="btn btn-primary btn-sm view-case-btn">Толук көрүү</button>
+              <button type="button" class="btn btn-light btn-sm add-case-btn">Планга кошуу</button>
+            </div>
+          `;
+          card.querySelector(".view-case-btn").addEventListener("click", () => {
+            openModal(`
+              <span class="card-tag">${item.cat}</span>
+              <h2 style="margin-bottom:10px; font-size:1.3rem;">${item.title}</h2>
+              <p style="color:#475569; margin-bottom:14px;">${item.desc}</p>
+              <div style="background:#f8fafc; border-left:4px solid #0284c7; padding:14px; border-radius:10px; margin-bottom:14px;">
+                <strong style="display:block; margin-bottom:6px; color:#0f172a;">Усулдук сценарий:</strong>
+                <p style="font-size:0.92rem; color:#334155;">${item.scenario}</p>
+              </div>
+              <div style="font-size:0.86rem; font-weight:700; color:#0369a1; margin-bottom:16px;">Колдонулуучу куралдар: ${item.tool}</div>
+              <button type="button" class="btn btn-primary btn-sm" id="modal-add-case-btn">Сабак планына кошуу</button>
+            `);
+            document.getElementById("modal-add-case-btn").addEventListener("click", () => {
+              addPlanItem(`Кейс: ${item.title}`);
+              closeModal();
+            });
+          });
+          card.querySelector(".add-case-btn").addEventListener("click", () => {
+            addPlanItem(`Кейс: ${item.title}`);
+          });
+          casesGridEl.appendChild(card);
+        });
+      }
+
+      if (caseFiltersEl) {
+        const cats = ["Баары", "Веб-технологиялар", "Алгоритмдер", "Мехатроника", "Эко-инновация"];
+        caseFiltersEl.innerHTML = "";
+        cats.forEach((cat, idx) => {
+          const fBtn = document.createElement("button");
+          fBtn.type = "button";
+          fBtn.className = "filter-btn " + (idx === 0 ? "active" : "");
+          fBtn.textContent = cat;
+          fBtn.addEventListener("click", () => {
+            caseFiltersEl.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+            fBtn.classList.add("active");
+            renderCases(cat);
+          });
+          caseFiltersEl.appendChild(fBtn);
+        });
+      }
+      renderCases("Баары");
+
+      // 4. Санариптик куралдар
+      const toolsData = [
+        { name: "W3Schools", cat: "Веб-программалоо", desc: "HTML, CSS, JavaScript, Python жана SQL боюнча интерактивдүү окуу куралы жана онлайн редактор.", link: "https://www.w3schools.com" },
+        { name: "Tinkercad", cat: "3D & Схемалар", desc: "3D моделдөө, электрондук схемаларды жана Arduino платаларын виртуалдык симуляциялоо платформасы.", link: "https://www.tinkercad.com" },
+        { name: "Cirkit Designer", cat: "Схема долбоорлоо", desc: "Электрондук схемаларды, микроконтроллерлорду жана компоненттүү байланыштарды визуалдык долбоорлоо куралы.", link: "https://app.cirkitdesigner.com" },
+        { name: "Visual Studio Code", cat: "Коддоо", desc: "Кесипкөй код жазуу редактору, кеңейтүүлөр жана программаларды мүчүлүштүктөрдөн тазалоо чөйрөсү.", link: "https://code.visualstudio.com" },
+        { name: "Notepad++", cat: "Коддоо", desc: "Жеңил, ыкчам жана окуучулар үчүн түшүнүктүү баштапкы тексттик/коддук редактор.", link: "https://notepad-plus-plus.org" },
+        { name: "Arduino IDE", cat: "Мехатроника", desc: "Микроконтроллерлорду C/C++ тилинде программалоо жана прошивка жүктөө үчүн расмий программалык чөйрө.", link: "https://www.arduino.cc/en/software" },
+        { name: "OpenOffice.org", cat: "Офис & Базалар", desc: "Электрондук таблицалар, презентациялар жана маалымат базалары менен иштөөчү эркин офис пакети.", link: "https://www.openoffice.org" }
+      ];
+
+      const toolsGridEl = document.getElementById("tools-grid");
+      const toolSearchInput = document.getElementById("tool-search");
+
+      function renderTools(query = "") {
+        if (!toolsGridEl) return;
+        toolsGridEl.innerHTML = "";
+        const q = query.trim().toLowerCase();
+        const filtered = toolsData.filter(t =>
+          t.name.toLowerCase().includes(q) ||
+          t.desc.toLowerCase().includes(q) ||
+          t.cat.toLowerCase().includes(q) ||
+          t.link.toLowerCase().includes(q)
+        );
+
+        filtered.forEach(t => {
+          const card = document.createElement("div");
+          card.className = "info-card";
+          card.innerHTML = `
+            <div>
+              <span class="card-tag">${t.cat}</span>
+              <h3>${t.name}</h3>
+              <p>${t.desc}</p>
+            </div>
+            <div class="btn-row" style="margin-top:10px;">
+              <a href="${t.link}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Ачуу ↗</a>
+              <button type="button" class="btn btn-light btn-sm add-tool-btn">Планга кошуу</button>
+            </div>
+          `;
+          card.querySelector(".add-tool-btn").addEventListener("click", () => {
+            addPlanItem(`Курал: ${t.name} (${t.link})`);
+          });
+          toolsGridEl.appendChild(card);
+        });
+      }
+
+      if (toolSearchInput) {
+        toolSearchInput.addEventListener("input", (e) => renderTools(e.target.value));
+      }
+      renderTools("");
+
+      const addAllToolsBtn = document.getElementById("add-all-tools-btn");
+      if (addAllToolsBtn) {
+        addAllToolsBtn.addEventListener("click", () => {
+          let addedCount = 0;
+          toolsData.forEach(t => {
+            const label = `Курал: ${t.name} (${t.link})`;
+            if (!customPlanItems.includes(label)) {
+              customPlanItems.push(label);
+              addedCount++;
+            }
+          });
+          updatePlanPreview();
+          showToast(addedCount > 0 ? `${addedCount} санариптик курал сабак планына кошулду!` : "Бардык куралдар буга чейин кошулган.");
+        });
+      }
+
+      // 5. Улуттук билим берүү экосистемасы жана портфолио
+      const portalsData = [
+        {
+          tag: "Мамлекеттик портал",
+          name: "Bilim.kg",
+          desc: "Кыргыз Республикасынын Агартуу / Билим берүү министрлигинин санариптик окуу материалдары жана усулдук базасы.",
+          link: "https://bilim.kg"
+        },
+        {
+          tag: "Билим басма сөзү",
+          name: "Kutbilim.kg",
+          desc: "«Кут Билим» республикалык гезитинин расмий порталы, педагогикалык тажрыйбалар жана жаңылыктар.",
+          link: "https://kutbilim.kg"
+        },
+        {
+          tag: "Электрондук китепкана",
+          name: "Оkuma.kg",
+          desc: "Кыргызстандын улуттук электрондук китепканасы: мектеп китептери, илимий эмгектер жана колдонмолор.",
+          link: "https://www.okuma.kg/"
+        },
+        {
+          tag: "Автордук ресурс",
+          name: "Мугалимдин санариптик портфолиосу",
+          desc: "Саматов Өмүрбек Маматашымовичтин автордук усулдук иштелмелери, ачык сабактары жана окуучулардын жетишкендиктери.",
+          link: "#top"
+        }
+      ];
+
+      const portalsGridEl = document.getElementById("portals-grid");
+      if (portalsGridEl) {
+        portalsData.forEach(p => {
+          const card = document.createElement("div");
+          card.className = "info-card";
+          const isExternal = p.link.startsWith("http");
+          card.innerHTML = `
+            <div>
+              <span class="card-tag gold">${p.tag}</span>
+              <h3>${p.name}</h3>
+              <p>${p.desc}</p>
+            </div>
+            <div class="btn-row" style="margin-top:10px;">
+              <a href="${p.link}" ${isExternal ? 'target="_blank" rel="noopener noreferrer"' : ''} class="btn btn-light btn-sm">Платформага өтүү ↗</a>
+              <button type="button" class="btn btn-light btn-sm add-portal-btn">Планга кошуу</button>
+            </div>
+          `;
+          card.querySelector(".add-portal-btn").addEventListener("click", () => {
+            addPlanItem(`Портал: ${p.name}`);
+          });
+          portalsGridEl.appendChild(card);
+        });
+      }
+
+      // 6. 28 Адабият тизмеси
+      const literatureData = [
+        { id: 1, title: "Информатика: 7–9-класстар үчүн окуу китеби", author: "КР Билим берүү министрлиги", cat: "Информатика" },
+        { id: 2, title: "Веб-технологиялар: HTML5 жана CSS3 негиздери", author: "Саматов Ө. М.", cat: "Веб" },
+        { id: 3, title: "Arduino микроконтроллери менен робототехника негиздери", author: "Петин В. А.", cat: "Мехатроника" },
+        { id: 4, title: "Python тилинде программалоо жана алгоритмдик ой жүгүртүү", author: "Златопольский Д. М.", cat: "Программалоо" },
+        { id: 5, title: "Массивдер, матрицалар жана сорттоо алгоритмдери", author: "Усулдук колдонмо", cat: "Алгоритм" },
+        { id: 6, title: "OpenOffice.org жана электрондук таблицалар менен иштөө", author: "Информатика кафедрасы", cat: "Офис" },
+        { id: 7, title: "Жашыл технологиялар жана экологиялык инновациялар", author: "STEM Хакатон борбору", cat: "Эко" },
+        { id: 8, title: "Мектеп окуучулары үчүн 3D моделдөө жана Tinkercad", author: "Design Lab", cat: "3D" },
+        { id: 9, title: "Педагогикалык инновациялар жана санариптик трансформация", author: "Мугалим журналы", cat: "Педагогика" },
+        { id: 10, title: "Мугалимдин электрондук портфолиосун түзүү методикасы", author: "ОшМУ усулдук борбору", cat: "Портфолио" },
+        { id: 11, title: "STEM билим берүү жана инженердик долбоорлоо", author: "STEM Guide", cat: "STEM" },
+        { id: 12, title: "Логикалык маселелер жана чындык таблицалары", author: "Информатика жыйнагы", cat: "Информатика" },
+        { id: 13, title: "Сенсордук автоматташтыруу жана микроэлектроника", author: "Maker Studio", cat: "Мехатроника" },
+        { id: 14, title: "Visual Studio Code редакторунда ыкчам иштөө ыкмалары", author: "Dev Manual", cat: "Коддоо" },
+        { id: 15, title: "Маалыматты коддоо жана көлөмүн эсептөө формулалары", author: "Теориялык курс", cat: "Информатика" },
+        { id: 16, title: "Программалык камсыздоо жана эркин лицензиялар", author: "IT укук негиздери", cat: "Софтуер" },
+        { id: 17, title: "Компьютердик класста жана лабораторияда коопсуздук эрежелери", author: "Техника коопсуздугу", cat: "Коопсуздук" },
+        { id: 18, title: "Рекурсия, функциялар жана динамикалык программалоо", author: "Олимпиадалык резерв", cat: "Программалоо" },
+        { id: 19, title: "Окуучулардын командалык долбоорлорун башкаруу", author: "Agile School", cat: "Менеджмент" },
+        { id: 20, title: "Информатика боюнча олимпиадалык тапшырмалар жыйнагы", author: "Республикалык борбор", cat: "Олимпиада" },
+        { id: 21, title: "Интерактивдүү презентацияларды жана инфографиканы даярдоо", author: "Visual Edu", cat: "Презентация" },
+        { id: 22, title: "Турмуш-тиричиликтеги робототехникалык системалар", author: "Future Tech", cat: "Мехатроника" },
+        { id: 23, title: "Ноокат районунун алдыңкы мугалимдеринин усулдук тажрыйбасы", author: "Ноокат РайБББ", cat: "Усулдук" },
+        { id: 24, title: "Цифровая трансформация образования: методическое пособие", author: "Global Ed", cat: "Педагогика" },
+        { id: 25, title: "Интернет коопсуздугу жана санариптик гигиена мектепте", author: "CyberSafe KG", cat: "Коопсуздук" },
+        { id: 26, title: "Көп баскычтуу сабактарды пландоо конструкциясы", author: "Pedagogy 2.0", cat: "Педагогика" },
+        { id: 27, title: "Окуучулардын чыгармачыл потенциалын өнүктүрүү психологиясы", author: "Билим психологиясы", cat: "Психология" },
+        { id: 28, title: "Чыгармачылыктын санариптик трансформациясы (Автордук кейс)", author: "Саматов Ө. М.", cat: "Автордук кейс" }
+      ];
+
+      const litListEl = document.getElementById("lit-list");
+      const litSearchInput = document.getElementById("lit-search");
+      const litFiltersEl = document.getElementById("lit-filters");
+
+      function renderLiterature(query = "", catFilter = "Баары") {
+        if (!litListEl) return;
+        litListEl.innerHTML = "";
+        const q = query.trim().toLowerCase();
+
+        const filtered = literatureData.filter(item => {
+          const matchQ =
+            item.title.toLowerCase().includes(q) ||
+            item.author.toLowerCase().includes(q) ||
+            item.cat.toLowerCase().includes(q) ||
+            String(item.id) === q;
+          const matchCat = catFilter === "Баары" || item.cat === catFilter;
+          return matchQ && matchCat;
+        });
+
+        if (filtered.length === 0) {
+          litListEl.innerHTML = `<div style="padding:16px; color:#64748b;">Издөө боюнча адабият табылган жок.</div>`;
+          return;
+        }
+
+        filtered.forEach(item => {
+          const div = document.createElement("div");
+          div.className = "lit-item";
+          div.innerHTML = `
+            <div>
+              <span class="lit-num">[${item.id}]</span>
+              <span class="lit-title"><strong>${item.title}</strong> — <em>${item.author}</em></span>
+            </div>
+            <div class="lit-actions">
+              <span class="lit-link">${item.cat}</span>
+              <button type="button" class="btn btn-light btn-sm add-lit-btn">Планга кошуу</button>
+            </div>
+          `;
+          div.querySelector(".add-lit-btn").addEventListener("click", () => {
+            addPlanItem(`Адабият [${item.id}]: ${item.title} (${item.author})`);
+          });
+          litListEl.appendChild(div);
+        });
+      }
+
+      if (litFiltersEl) {
+        const cats = ["Баары", "Информатика", "Веб", "Мехатроника", "Программалоо", "Алгоритм", "Эко", "Педагогика", "Автордук кейс"];
+        litFiltersEl.innerHTML = "";
+        cats.forEach((cat, idx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "filter-btn " + (idx === 0 ? "active" : "");
+          b.textContent = cat;
+          b.addEventListener("click", () => {
+            litFiltersEl.querySelectorAll(".filter-btn").forEach(btn => btn.classList.remove("active"));
+            b.classList.add("active");
+            renderLiterature(litSearchInput ? litSearchInput.value : "", cat);
+          });
+          litFiltersEl.appendChild(b);
+        });
+      }
+
+      if (litSearchInput) {
+        litSearchInput.addEventListener("input", (e) => {
+          const activeCatBtn = litFiltersEl ? litFiltersEl.querySelector(".filter-btn.active") : null;
+          renderLiterature(e.target.value, activeCatBtn ? activeCatBtn.textContent : "Баары");
+        });
+      }
+      renderLiterature("", "Баары");
+
+      // 7. Диагностикалык тест (5 суроо)
+      const quizQuestions = [
+        {
+          q: "1. HTML документине тышкы (External) CSS стилин кайсы тег аркылуу туташтырабыз?",
+          options: ["<link rel='stylesheet' href='style.css'>", "<style src='style.css'>", "<css>style.css</css>"],
+          correct: 0
+        },
+        {
+          q: "2. Arduino микроконтроллеринде светодиодду күйгүзүү үчүн кайсы функция колдонулат?",
+          options: ["digitalWrite(pin, HIGH);", "lightOn(pin);", "power(LED, true);"],
+          correct: 0
+        },
+        {
+          q: "3. Массивдин эң чоң элементин табууда кайсы алгоритмдик ыкма колдонулат?",
+          options: ["Биринчи элементти максимум деп алып, калгандары менен салыштыруу", "Массивди өчүрүп кайра жазуу", "Рекурсиясыз матрицаны көбөйтүү"],
+          correct: 0
+        },
+        {
+          q: "4. Усулдук кейстин 3-этабы эмнеге багытталган?",
+          options: ["Практикалык иш жана компьютердик лабораторияга", "Классты уюштурууга гана", "Журнал толтурууга гана"],
+          correct: 0
+        },
+        {
+          q: "5. Электрондук схемаларды жана Arduino коддорун онлайн симуляциялоочу платформа кайсы?",
+          options: ["Tinkercad Circuits", "OpenOffice Writer", "Notepad"],
+          correct: 0
+        }
+      ];
+
+      const quizContainer = document.getElementById("quiz-container");
+      const checkQuizBtn = document.getElementById("check-quiz-btn");
+      const quizResult = document.getElementById("quiz-result");
+
+      if (quizContainer) {
+        quizQuestions.forEach((item, qIdx) => {
+          const qDiv = document.createElement("div");
+          qDiv.className = "quiz-q";
+          const p = document.createElement("p");
+          p.textContent = item.q;
+          qDiv.appendChild(p);
+
+          item.options.forEach((opt, oIdx) => {
+            const label = document.createElement("label");
+            const input = document.createElement("input");
+            input.type = "radio";
+            input.name = `q${qIdx}`;
+            input.value = String(oIdx);
+            const span = document.createElement("span");
+            span.textContent = opt;
+            label.appendChild(input);
+            label.appendChild(span);
+            qDiv.appendChild(label);
+          });
+          quizContainer.appendChild(qDiv);
+        });
+
+        checkQuizBtn.addEventListener("click", () => {
+          let score = 0;
+          let answered = 0;
+          quizQuestions.forEach((item, qIdx) => {
+            const selected = document.querySelector(`input[name="q${qIdx}"]:checked`);
+            if (selected) {
+              answered++;
+              if (parseInt(selected.value, 10) === item.correct) {
+                score++;
+              }
+            }
+          });
+
+          if (answered < quizQuestions.length) {
+            quizResult.textContent = `Бардык ${quizQuestions.length} суроого жооп бериңиз (азыр ${answered}/${quizQuestions.length} белгиленди).`;
+            quizResult.style.color = "#d97706";
+            return;
+          }
+
+          let level = "Баштапкы деңгээл";
+          if (score === 5) level = "Жогорку (Эксперттик) деңгээл";
+          else if (score >= 3) level = "Орто (Практикалык) деңгээл";
+
+          quizResult.textContent = `Жыйынтык: ${score} / ${quizQuestions.length} туура жооп — ${level}!`;
+          quizResult.style.color = score >= 4 ? "#16a34a" : "#0284c7";
+          showToast(`Тест жыйынтыгы: ${score}/${quizQuestions.length}`);
+        });
+      }
+
+      // Сабак планынын конструктору
+      let customPlanItems = [];
+
+      function addPlanItem(itemText) {
+        if (!customPlanItems.includes(itemText)) {
+          customPlanItems.push(itemText);
+          updatePlanPreview();
+          showToast("Планга кошулду: " + itemText);
+        } else {
+          showToast("Бул пункт буга чейин планга кошулган.");
+        }
+      }
+
+      const lessonTopic = document.getElementById("lesson-topic");
+      const lessonClass = document.getElementById("lesson-class");
+      const lessonGoal = document.getElementById("lesson-goal");
+      const lessonNotes = document.getElementById("lesson-notes");
+      const planPreview = document.getElementById("plan-preview");
+      const updatePlanBtn = document.getElementById("update-plan-btn");
+      const copyPlanBtn = document.getElementById("copy-plan-btn");
+      const downloadPlanBtn = document.getElementById("download-plan-btn");
+      const clearPlanBtn = document.getElementById("clear-plan-btn");
+
+      function updatePlanPreview() {
+        if (!planPreview) return;
+        const topic = lessonTopic ? lessonTopic.value : "";
+        const cls = lessonClass ? lessonClass.value : "";
+        const goal = lessonGoal ? lessonGoal.value : "";
+        const notes = lessonNotes ? lessonNotes.value : "";
+
+        let text = `==================================================\n`;
+        text += `САБАКТЫН / ИЙРИМДИН УСУЛДУК ПЛАНЫ\n`;
+        text += `Кейс: Чыгармачылыктын санариптик трансформация\n`;
+        text += `Автору: Саматов Өмүрбек Маматашымович\n`;
+        text += `==================================================\n\n`;
+        text += `• Темасы: ${topic}\n`;
+        text += `• Классы / тобу: ${cls}\n`;
+        text += `• Сабактын максаты: ${goal}\n`;
+        text += `• Усулдук эскертүүлөр: ${notes}\n\n`;
+        text += `ТАНДАЛГАН ЭТАПТАР, КУРАЛДАР ЖАНА АДАБИЯТТАР (${customPlanItems.length}):\n`;
+        if (customPlanItems.length === 0) {
+          text += `  (Азырынча эч нерсе тандала элек. Жогорудагы бөлүмдөрдөн\n   "Планга кошуу" баскычын басып ресурстарды кошуңуз.)\n`;
+        } else {
+          customPlanItems.forEach((it, i) => {
+            text += `  ${i + 1}. ${it}\n`;
+          });
+        }
+        text += `\n--------------------------------------------------\n`;
+        text += `Ош облусу, Ноокат району · 2020–2027\n`;
+        planPreview.textContent = text;
+      }
+
+      if (updatePlanBtn) updatePlanBtn.addEventListener("click", () => {
+        updatePlanPreview();
+        showToast("Сабак планы жаңыртылды!");
+      });
+      if (lessonTopic) lessonTopic.addEventListener("input", updatePlanPreview);
+      if (lessonClass) lessonClass.addEventListener("input", updatePlanPreview);
+      if (lessonGoal) lessonGoal.addEventListener("input", updatePlanPreview);
+      if (lessonNotes) lessonNotes.addEventListener("input", updatePlanPreview);
+
+      if (clearPlanBtn) {
+        clearPlanBtn.addEventListener("click", () => {
+          customPlanItems = [];
+          updatePlanPreview();
+          showToast("Тандалган пункттар тазаланды.");
+        });
+      }
+
+      if (copyPlanBtn) {
+        copyPlanBtn.addEventListener("click", () => {
+          const textToCopy = planPreview.textContent;
+          const tempTextarea = document.createElement("textarea");
+          tempTextarea.value = textToCopy;
+          tempTextarea.style.position = "fixed";
+          tempTextarea.style.left = "-9999px";
+          document.body.appendChild(tempTextarea);
+          tempTextarea.select();
+          try {
+            document.execCommand("copy");
+            showToast("Сабак планы алмашуу буферине көчүрүлдү!");
+          } catch (err) {
+            showToast("Көчүрүүдө ката кетти.");
+          }
+          document.body.removeChild(tempTextarea);
+        });
+      }
+
+      if (downloadPlanBtn) {
+        downloadPlanBtn.addEventListener("click", () => {
+          const blob = new Blob([planPreview.textContent], { type: "text/plain;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "Sabak_Plany_Samatov_Omurbek.txt";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast(".TXT файл жүктөлүп алынды!");
+        });
+      }
+      updatePlanPreview();
+
+      // Модалдык терезе башкаруусу
+      const modalBackdrop = document.getElementById("modal-backdrop");
+      const modalClose = document.getElementById("modal-close");
+      const modalContent = document.getElementById("modal-content");
+
+      function openModal(htmlContent) {
+        if (!modalContent || !modalBackdrop) return;
+        modalContent.innerHTML = htmlContent;
+        modalBackdrop.classList.add("open");
+      }
+
+      function closeModal() {
+        if (!modalBackdrop) return;
+        modalBackdrop.classList.remove("open");
+      }
+
+      if (aPhoto) {
+        aPhoto.addEventListener("click", () => {
+          openModal(`
+            <img src="${aPhoto.src}" alt="Саматов Өмүрбек Маматашымович" class="modal-img">
+            <div style="text-align:center; margin-top:12px;">
+              <strong style="font-size:1.05rem;">Саматов Өмүрбек Маматашымович</strong>
+              <p style="font-size:0.86rem; color:#475569;">Ош облусу, Ноокат району · Мехатроника, МТ жана Информатика мугалими</p>
+            </div>
+          `);
+        });
+      }
+
+      if (modalClose) modalClose.addEventListener("click", closeModal);
+      if (modalBackdrop) {
+        modalBackdrop.addEventListener("click", (e) => {
+          if (e.target === modalBackdrop) closeModal();
+        });
+      }
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeModal();
+      });
+
+      // Toast кабарлама функциясы
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = document.getElementById("toast");
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove("show");
+        }, 2600);
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Информатика Оюну: Тизмелерди модификациялоо</title>
+    <style>
+        /* Түстөр жана мультфильм стилиндеги негизги өзгөрмөлөр */
+        :root {
+            --bg-gradient: linear-gradient(135deg, #FFDEE9 0%, #B5FFFC 100%);
+            --card-bg: #FFFFFF;
+            --primary-blue: #3B82F6;
+            --primary-blue-dark: #1D4ED8;
+            --primary-yellow: #FACC15;
+            --primary-yellow-dark: #CA8A04;
+            --success-green: #22C55E;
+            --success-dark: #15803D;
+            --error-red: #EF4444;
+            --error-dark: #B91C1C;
+            --text-dark: #1E293B;
+            --code-bg: #1E293B;
+            --code-text: #38BDF8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Comic Sans MS', 'Trebuchet MS', 'Segoe UI', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        /* Негизги оюн контейнери */
+        .game-container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 740px;
+            border-radius: 30px;
+            border: 5px solid var(--text-dark);
+            box-shadow: 0 12px 0 var(--text-dark);
+            padding: 28px;
+            text-align: center;
+            position: relative;
+        }
+
+        /* Экрандарды алмаштыруу анимациясы */
+        .screen {
+            display: none;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Төш белги (Badge) */
+        .badge {
+            display: inline-block;
+            background: var(--primary-yellow);
+            border: 3px solid var(--text-dark);
+            padding: 6px 18px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1rem;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 0 var(--text-dark);
+        }
+
+        h1 {
+            font-size: 2.1rem;
+            margin-bottom: 12px;
+            color: var(--primary-blue);
+            text-shadow: 2px 2px 0px #DBEAFE;
+            line-height: 1.2;
+        }
+
+        /* Робот маскот анимациясы */
+        .mascot {
+            font-size: 4.8rem;
+            margin: 10px 0;
+            display: inline-block;
+            animation: bounce 2s infinite ease-in-out;
+            user-select: none;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(4deg); }
+        }
+
+        /* Эрежелер кутучасы */
+        .rules-box {
+            background: #F8FAFC;
+            border: 3px dashed var(--primary-blue);
+            border-radius: 20px;
+            padding: 18px;
+            margin: 18px 0 26px;
+            text-align: left;
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        .rules-box li {
+            margin-left: 22px;
+            margin-bottom: 8px;
+        }
+
+        /* Оюндун жогорку панели (Суроо номери жана Упай) */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            gap: 10px;
+        }
+
+        .stat-pill {
+            background: #F1F5F9;
+            border: 3px solid var(--text-dark);
+            border-radius: 16px;
+            padding: 8px 16px;
+            font-weight: bold;
+            font-size: 1.05rem;
+            box-shadow: 0 4px 0 var(--text-dark);
+        }
+
+        /* Прогресс-бар */
+        .progress-container {
+            width: 100%;
+            height: 18px;
+            background: #E2E8F0;
+            border: 3px solid var(--text-dark);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 22px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4ADE80, #22C55E);
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Суроо жана Python код блогу */
+        .question-text {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-bottom: 16px;
+            line-height: 1.45;
+            color: var(--text-dark);
+        }
+
+        .code-card {
+            background: var(--code-bg);
+            color: #F8FAFC;
+            border: 4px solid var(--text-dark);
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 22px;
+            text-align: left;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.15rem;
+            line-height: 1.65;
+            box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.5);
+            overflow-x: auto;
+        }
+
+        .code-highlight {
+            color: var(--primary-yellow);
+            font-weight: bold;
+            background: rgba(250, 204, 21, 0.15);
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+
+        /* Жооп баскычтарынын тору */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: #FFFFFF;
+            border: 4px solid var(--text-dark);
+            border-radius: 18px;
+            padding: 15px 18px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--text-dark);
+            cursor: pointer;
+            box-shadow: 0 6px 0 var(--text-dark);
+            transition: transform 0.1s ease, background-color 0.2s ease, box-shadow 0.1s ease;
+            font-family: 'Courier New', Courier, monospace;
+            word-break: break-word;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            background: #EFF6FF;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 var(--text-dark);
+        }
+
+        .btn:disabled {
+            cursor: default;
+        }
+
+        /* Кызыл жана Жашыл визуалдык пикир */
+        .btn.correct {
+            background: var(--success-green) !important;
+            color: #FFFFFF !important;
+            border-color: var(--success-dark) !important;
+            box-shadow: 0 6px 0 var(--success-dark) !important;
+            transform: scale(1.02);
+        }
+
+        .btn.wrong {
+            background: var(--error-red) !important;
+            color: #FFFFFF !important;
+            border-color: var(--error-dark) !important;
+            box-shadow: 0 6px 0 var(--error-dark) !important;
+            animation: shake 0.45s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+
+        /* Түшүндүрмө кутучасы */
+        .feedback-box {
+            display: none;
+            border-radius: 18px;
+            padding: 16px;
+            margin-bottom: 20px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            border: 3px solid var(--text-dark);
+            text-align: left;
+            line-height: 1.5;
+            animation: popIn 0.3s ease;
+        }
+
+        .feedback-box.success {
+            display: block;
+            background: #DCFCE7;
+            color: var(--success-dark);
+            border-color: var(--success-green);
+        }
+
+        .feedback-box.error {
+            display: block;
+            background: #FEE2E2;
+            color: var(--error-dark);
+            border-color: var(--error-red);
+        }
+
+        /* Негизги аракет баскычтары */
+        .action-btn {
+            background: var(--primary-yellow);
+            font-family: 'Comic Sans MS', 'Trebuchet MS', sans-serif;
+            font-size: 1.25rem;
+            padding: 15px 34px;
+            display: inline-block;
+        }
+
+        .action-btn:hover {
+            background: #FDE047 !important;
+        }
+
+        .next-btn {
+            background: var(--primary-blue);
+            color: white;
+            font-family: 'Comic Sans MS', 'Trebuchet MS', sans-serif;
+            font-size: 1.2rem;
+            display: none;
+            width: 100%;
+            border-color: var(--text-dark);
+        }
+
+        .next-btn:hover {
+            background: var(--primary-blue-dark) !important;
+        }
+
+        /* Жыйынтык экранындагы упай тегереги */
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            background: var(--success-green);
+            color: white;
+            border: 5px solid var(--text-dark);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 16px auto;
+            box-shadow: 0 8px 0 var(--text-dark);
+        }
+
+        .score-circle span {
+            font-size: 2.6rem;
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        .score-circle small {
+            font-size: 0.95rem;
+            margin-top: 4px;
+        }
+
+        /* Телефон экранына (Responsive) толук ыңгайлаштыруу */
+        @media (max-width: 600px) {
+            .game-container {
+                padding: 18px;
+                border-radius: 24px;
+                border-width: 4px;
+                box-shadow: 0 8px 0 var(--text-dark);
+            }
+            h1 {
+                font-size: 1.6rem;
+            }
+            .mascot {
+                font-size: 3.8rem;
+            }
+            .options-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            .code-card {
+                font-size: 1rem;
+                padding: 14px;
+            }
+            .question-text {
+                font-size: 1.15rem;
+            }
+            .btn {
+                padding: 14px;
+                font-size: 1.05rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <!-- 1. БАШКЫ БЕТ -->
+    <div id="start-screen" class="screen active">
+        <div class="badge">Информатика • Python тизмелери</div>
+        <div class="mascot">🤖📦</div>
+        <h1>Тизмелерди модификациялоо</h1>
+        <p style="font-size: 1.12rem; margin-bottom: 10px; line-height: 1.4;">
+            Робот Байт тизмелердеги маалыматтарды өзгөртүүнү үйрөнүп жатат. Ага жардам бер!
+        </p>
+        
+        <div class="rules-box">
+            <strong>📜 Оюндун эрежеси:</strong>
+            <ul>
+                <li>Оюнда <b>8 кызыктуу тапшырма</b> бар.</li>
+                <li>Python тилинде тизмелер (<code>list</code>) кандай өзгөрөрүн тап.</li>
+                <li>Туура жооп <span style="color: var(--success-dark); font-weight: bold;">ЖАШЫЛ</span> түскө күйүп, <b>+10 упай</b> берет.</li>
+                <li>Ката жооп <span style="color: var(--error-dark); font-weight: bold;">КЫЗЫЛ</span> түскө күйүп, туура эрежесин түшүндүрөт.</li>
+            </ul>
+        </div>
+
+        <button class="btn action-btn" onclick="startGame()">Оюнду баштоо 🚀</button>
+    </div>
+
+    <!-- 2. ОЮН ЭКРАНЫ -->
+    <div id="quiz-screen" class="screen">
+        <div class="top-bar">
+            <div class="stat-pill">Суроо: <span id="q-number">1</span> / 8</div>
+            <div class="stat-pill" style="background: #FEF9C3;">⭐ Упай: <span id="score">0</span></div>
+        </div>
+
+        <div class="progress-container">
+            <div id="progress-bar" class="progress-bar"></div>
+        </div>
+
+        <div id="question-text" class="question-text"></div>
+        <div id="code-box" class="code-card"></div>
+
+        <div id="options-container" class="options-grid"></div>
+
+        <div id="feedback-box" class="feedback-box"></div>
+
+        <button id="next-btn" class="btn next-btn" onclick="nextQuestion()">Кийинки суроо ➔</button>
+    </div>
+
+    <!-- 3. ЖЫЙЫНТЫК БЕТ -->
+    <div id="result-screen" class="screen">
+        <div class="badge">Оюн аяктады! 🎉</div>
+        <div id="result-mascot" class="mascot">🏆</div>
+        <h1 id="result-title">Азаматсың!</h1>
+        
+        <div class="score-circle">
+            <span id="final-score">0</span>
+            <small>упай (80ден)</small>
+        </div>
+
+        <p id="result-message" style="font-size: 1.15rem; margin: 16px 0 26px; line-height: 1.5;"></p>
+
+        <button class="btn action-btn" onclick="startGame()">Кайра баштоо 🔄</button>
+    </div>
+</div>
+
+<script>
+    // Окуучуларга түшүнүктүү 8 турмуштук тапшырма (Тизмелерди модификациялоо)
+    const questions = [
+        {
+            question: "1. Алия жемиштер тизмесинин аягына «банан» кошкусу келет. Натыйжа кандай болот?",
+            code: `жемиштер = ["алма", "алмурут"]\nжемиштер.<span class="code-highlight">append("банан")</span>\nprint(жемиштер)`,
+            options: [
+                `["алма", "алмурут", "банан"]`,
+                `["банан", "алма", "алмурут"]`,
+                `["алма", "банан"]`,
+                `["банан"]`
+            ],
+            correct: 0,
+            explanation: "append() методу жаңы элементти ар дайым тизменин ЭҢ АЯГЫНА кошот."
+        },
+        {
+            question: "2. Эске тутуңуз: индекс 0дөн башталат! Төмөнкү коддон кийин сандар кандай өзгөрөт?",
+            code: `сандар = [10, 20, 30]\nсандар<span class="code-highlight">[1] = 99</span>\nprint(сандар)`,
+            options: [
+                `[99, 20, 30]`,
+                `[10, 99, 30]`,
+                `[10, 20, 99]`,
+                `[10, 20, 30, 99]`
+            ],
+            correct: 1,
+            explanation: "0-индексте 10 турат, ал эми 1-индексте 20 турат. Ошондуктан 20 саны 99га алмашты."
+        },
+        {
+            question: "3. Робот тизменин так башына (0-орунга) «старт» сөзүн кыстаргысы келет. Тизме кандай болот?",
+            code: `оюн = ["чуркоо", "секирүү"]\nоюн.<span class="code-highlight">insert(0, "старт")</span>\nprint(оюн)`,
+            options: [
+                `["чуркоо", "секирүү", "старт"]`,
+                `["чуркоо", "старт", "секирүү"]`,
+                `["старт", "чуркоо", "секирүү"]`,
+                `["старт", "секирүү"]`
+            ],
+            correct: 2,
+            explanation: "insert(0, 'старт') жаңы элементти 0-индекске (эң башына) коюп, калгандарын оңго жылдырат."
+        },
+        {
+            question: "4. Себеттеги «пияз» жашылчасын тизмеден өчүрүп салуу керек. Натыйжасы эмне болот?",
+            code: `себет = ["сабиз", "пияз", "картошка"]\nсебет.<span class="code-highlight">remove("пияз")</span>\nprint(себет)`,
+            options: [
+                `["пияз"]`,
+                `["сабиз", "картошка"]`,
+                `["сабиз", "пияз"]`,
+                `["пияз", "картошка"]`
+            ],
+            correct: 1,
+            explanation: "remove('пияз') тизмеден дал ошол 'пияз' деген маанини таап, өчүрүп салат."
+        },
+        {
+            question: "5. Тизмедеги эң акыркы элементти алып салуу үчүн pop() колдонулду. Эмне калат?",
+            code: `түстөр = ["кызыл", "жашыл", "көк"]\nтүстөр.<span class="code-highlight">pop()</span>\nprint(түстөр)`,
+            options: [
+                `["жашыл", "көк"]`,
+                `["кызыл", "көк"]`,
+                `["кызыл", "жашыл"]`,
+                `["көк"]`
+            ],
+            correct: 2,
+            explanation: "Кашаанын ичи бош болсо, pop() методу тизменин ЭҢ АКЫРКЫ элементин («көк») өчүрөт."
+        },
+        {
+            question: "6. Эки тизмени бири-бирине улап кошуу (extend) аткарылды. Жыйынтык кандай?",
+            code: `топ1 = ["Асан", "Үсөн"]\nтоп2 = ["Айгүл"]\nтоп1.<span class="code-highlight">extend(топ2)</span>\nprint(топ1)`,
+            options: [
+                `["Асан", "Үсөн", "Айгүл"]`,
+                `["Айгүл", "Асан", "Үсөн"]`,
+                `["Асан", "Үсөн"]`,
+                `["Айгүл"]`
+            ],
+            correct: 0,
+            explanation: "extend() методу экинчи тизменин элементтерин биринчи тизменин аягына улап кошот."
+        },
+        {
+            question: "7. Тизменин ичиндеги бардык элементтерди толугу менен тазалоо үчүн кайсы метод колдонулат?",
+            code: `упайлар = [5, 4, 5, 3]\nупайлар.<span class="code-highlight">???()</span>\n# Натыйжа: []`,
+            options: [
+                `delete()`,
+                `clear()`,
+                `stop()`,
+                `cut()`
+            ],
+            correct: 1,
+            explanation: "clear() методу тизменин ичиндеги бардык элементтерди өчүрүп, бош тизме [] кылып коёт."
+        },
+        {
+            question: "8. Акыркы сыноо! Тизменин аягынан биринчи элементти (-1 индексти) өзгөртсөк эмне болот?",
+            code: `баалар = [3, 4, 4]\nбаалар<span class="code-highlight">[-1] = 5</span>\nprint(баалар)`,
+            options: [
+                `[5, 4, 4]`,
+                `[3, 5, 4]`,
+                `[3, 4, 5]`,
+                `[5, 5, 5]`
+            ],
+            correct: 2,
+            explanation: "Python тилинде -1 индекси тизменин эң акыркы элементин билдирет. Ошондуктан акыркы 4 саны 5ке өзгөрдү!"
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let answered = false;
+
+    const startScreen = document.getElementById('start-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultScreen = document.getElementById('result-screen');
+
+    const qNumberEl = document.getElementById('q-number');
+    const scoreEl = document.getElementById('score');
+    const progressBar = document.getElementById('progress-bar');
+    const questionTextEl = document.getElementById('question-text');
+    const codeBoxEl = document.getElementById('code-box');
+    const optionsContainer = document.getElementById('options-container');
+    const feedbackBox = document.getElementById('feedback-box');
+    const nextBtn = document.getElementById('next-btn');
+
+    // Экрандарды которуу функциясы
+    function showScreen(screen) {
+        startScreen.classList.remove('active');
+        quizScreen.classList.remove('active');
+        resultScreen.classList.remove('active');
+        screen.classList.add('active');
+    }
+
+    // Оюнду баштоо же кайра баштоо
+    function startGame() {
+        currentQuestionIndex = 0;
+        score = 0;
+        scoreEl.textContent = score;
+        showScreen(quizScreen);
+        loadQuestion();
+    }
+
+    // Учурдагы суроону жүктөө
+    function loadQuestion() {
+        answered = false;
+        const currentQ = questions[currentQuestionIndex];
+
+        qNumberEl.textContent = currentQuestionIndex + 1;
+        progressBar.style.width = `${(currentQuestionIndex / questions.length) * 100}%`;
+
+        questionTextEl.textContent = currentQ.question;
+        codeBoxEl.innerHTML = currentQ.code.replace(/\n/g, '<br>');
+
+        optionsContainer.innerHTML = '';
+        feedbackBox.className = 'feedback-box';
+        feedbackBox.innerHTML = '';
+        nextBtn.style.display = 'none';
+
+        currentQ.options.forEach((optionText, index) => {
+            const button = document.createElement('button');
+            button.className = 'btn';
+            button.textContent = optionText;
+            button.onclick = () => checkAnswer(index, button);
+            optionsContainer.appendChild(button);
+        });
+    }
+
+    // Жоопту текшерүү жана визуалдык пикир берүү
+    function checkAnswer(selectedIndex, selectedBtn) {
+        if (answered) return;
+        answered = true;
+
+        const currentQ = questions[currentQuestionIndex];
+        const allButtons = optionsContainer.querySelectorAll('.btn');
+
+        // Эки жолу басуудан коргоо
+        allButtons.forEach(btn => btn.disabled = true);
+
+        if (selectedIndex === currentQ.correct) {
+            // Туура жооп - ЖАШЫЛ
+            selectedBtn.classList.add('correct');
+            score += 10;
+            scoreEl.textContent = score;
+
+            feedbackBox.className = 'feedback-box success';
+            feedbackBox.innerHTML = `✅ Азаматсың! Туура жооп!<br><span style="font-weight: normal;">${currentQ.explanation}</span>`;
+        } else {
+            // Ката жооп - КЫЗЫЛ жана туурасын ЖАШЫЛ көрсөтүү
+            selectedBtn.classList.add('wrong');
+            allButtons[currentQ.correct].classList.add('correct');
+
+            feedbackBox.className = 'feedback-box error';
+            feedbackBox.innerHTML = `❌ Ката болуп калды!<br><span style="font-weight: normal;">${currentQ.explanation}</span>`;
+        }
+
+        // Акыркы суроо болсо баскычтын текстин өзгөртүү
+        if (currentQuestionIndex === questions.length - 1) {
+            nextBtn.textContent = 'Жыйынтыкты көрүү 🏆';
+        } else {
+            nextBtn.textContent = 'Кийинки суроо ➔';
+        }
+
+        nextBtn.style.display = 'block';
+    }
+
+    // Кийинки суроого өтүү
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    // Жыйынтык экранын көрсөтүү
+    function showResults() {
+        progressBar.style.width = '100%';
+        showScreen(resultScreen);
+
+        const finalScoreEl = document.getElementById('final-score');
+        const resultTitle = document.getElementById('result-title');
+        const resultMessage = document.getElementById('result-message');
+        const resultMascot = document.getElementById('result-mascot');
+
+        finalScoreEl.textContent = score;
+
+        if (score >= 70) {
+            resultMascot.textContent = '🏆🤖';
+            resultTitle.textContent = 'Эң сонун жыйынтык!';
+            resultMessage.textContent = 'Сен тизмелерди модификациялоо темасын мыкты өздөштүрдүң! Робот Байт сага ыраазы!';
+        } else if (score >= 40) {
+            resultMascot.textContent = '👍🤖';
+            resultTitle.textContent = 'Жакшы аракет!';
+            resultMessage.textContent = 'Көпчүлүк суроолорго туура жооп бердиң. Бир аз машыксаң, эң жогорку упай аласың!';
+        } else {
+            resultMascot.textContent = '📚🤖';
+            resultTitle.textContent = 'Дагы бир жолу аракет кыл!';
+            resultMessage.textContent = 'Тизме методдорун (append, insert, pop, remove) эстеп, оюнду кайра ойноп көр.';
+        }
+    }
+</script>
+
+</body>
+</html>
